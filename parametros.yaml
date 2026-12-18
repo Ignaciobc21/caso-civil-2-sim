@@ -1,0 +1,119 @@
+# Parámetros de la simulación. Cada valor lleva su fuente.
+# valor null + fuente "PENDIENTE" = sin valor verificado. No inventar números.
+# fuente "CANDIDATO: ..." = valor propuesto con fuente, pendiente de que el grupo lo apruebe.
+
+requisitos:
+  alerta_al_112_s:
+    valor: 60
+    fuente: "Requisito de diseño del grupo (guion del Final Design, diap. 7)"
+  aviso_poblacion_min:
+    valor: 30
+    fuente: "RD 264/2021, Anexo I, 19.7 (BOE-A-2021-5867; N-03 en fuentes.md del proyecto): sistemas de aviso para la población afectada por la onda de rotura durante la primera media hora. Define la ZONA con aviso obligatorio (ver también 21 y 22.1.a). Además, la Directriz de protección civil de 2026 (BOE-A-2026-9160; N-09 en fuentes.md) da el PLAZO: en el escenario 3, activar los avisos a la población en no más de media hora"
+  caudal_minimo_bps:
+    valor: 10000
+    fuente: "CANDIDATO: hipótesis de diseño, no es un dato. Telemetría de la presa (lecturas cada 60 s) con holgura; fijarlo con el número real de sensores y el tamaño de mensaje"
+
+escenario:
+  habitantes_pueblo:
+    valor: 500
+    fuente: "Decisión del grupo, 18-11-2026"
+  distancia_presa_pueblo_km:
+    valor: 5
+    fuente: "Decisión del grupo, 18-11-2026"
+  velocidad_onda_km_h:
+    # barrido de velocidades medias del frente de la onda, presa -> pueblo
+    valor: [3, 5, 10, 20, 40]
+    fuente: "CANDIDATO: barrido de hipótesis, NO es un dato. El tiempo real de llegada sale del estudio de rotura de la presa (mapa de tiempos de llegada del plan de emergencia, Guía Técnica del MITECO) y depende de pendiente, cauce y volumen. Orden de magnitud de la literatura: ~8,7 km/h de media en un caso mexicano (20 km en 2,3 h, cálculo propio, fuente por verificar). 10 km/h = 5 km en 30 min"
+  periodo_lectura_normal_s:
+    valor: 60
+    fuente: "SAIH del Guadalquivir, datos cada minuto (guion, diap. 4); verificar fuente primaria"
+
+ubicacion:
+  latitud_deg:
+    valor: 42.8517
+    fuente: "Presa de Barrios de Luna (León, cuenca del Duero), coordenadas del embalse en iagua.es/data/infraestructuras/embalses/barrios-luna (datos del MITECO); coincide con 42°51'05\" N del PDF de embalses de León de la AMGA. El pueblo del escenario es ficticio, a 5 km (ver distancia_presa_pueblo_km)"
+  longitud_deg:
+    valor: -5.8623
+    fuente: "Presa de Barrios de Luna, misma fuente (iagua/MITECO). La AMGA da 5°51'51\" O = -5.8642, a ~0,2 km"
+
+satelite:
+  longitud_orbital_deg:
+    valor: -30.0
+    fuente: "CANDIDATO: Hispasat 30W-6, 30º Oeste (hispasat.com, ficha del satélite). El SAIH usa Hispasat y VSAT en varias cuencas (MITECO, 'SAIH', dic. 2009, p. 6 y 16)"
+  frecuencia_subida_ghz:
+    valor: 14.25
+    fuente: "CANDIDATO: banda Ku, haz Europa de Hispasat 30W-6, que cubre la Península (hispasat.com; la CHD no indica la banda). Centro de la banda Ku de subida 14,0-14,5 GHz; dentro de la banda TX de la antena (13,75-14,50 GHz, hoja Skyware Global Type 123 Class II 1,2 m (2015)). Falta el plan de frecuencias de Hispasat"
+  g_t_db_k:
+    valor: -4.0
+    fuente: "CANDIDATO conservador: G/T en borde de cobertura del escenario Ku de ETSI TR 101 545-4 V1.1.1 (2014-04), cl. 9.6.2.1.1. No es el dato de Hispasat (no publica G/T en texto); en el centro del haz será mayor"
+
+terminal_presa:
+  diametro_antena_m:
+    valor: 1.2
+    fuente: "CANDIDATO: terminal profesional del escenario Ku de ETSI TR 101 545-4 V1.1.1 (2014-04), cl. 9.6.2.1.1; antena comercial hoja Skyware Global Type 123 Class II 1,2 m (2015). Variable a barrer"
+  potencia_tx_w:
+    valor: 3.0
+    fuente: "CANDIDATO: BUC de 3 W del terminal profesional, ETSI TR 101 545-4 V1.1.1 (2014-04), cl. 9.6.2.1.1 (la antena admite BUC de 2 y 4 W). Variable a barrer"
+  eficiencia_antena:
+    valor: 0.66
+    fuente: "CANDIDATO: derivada de la ganancia TX 43,3 dBi a 14,3 GHz con D = 1,2 m (hoja Skyware Global Type 123 Class II 1,2 m (2015))"
+
+hub:
+  g_t_db_k:
+    valor: null
+    fuente: "PENDIENTE"
+  eirp_dbw:
+    valor: null
+    fuente: "PENDIENTE"
+
+retorno:
+  tasa_simbolos_baud:
+    valor: 128000
+    fuente: "CANDIDATO: decisión de diseño, 128 kbaud, sobra para lecturas cada 60 s. Es la tasa que ETSI TR 101 545-4 V1.1.1 (2014-04) usa en sus ensayos de ruido de fase (cl. 10.1.1) y de modem; el escenario Ku de la cl. 9.6.2.1.1 fija 64 ksímbolos/s solo para la ráfaga de instalación. La Es/N0 requerida no depende de la tasa; la C/N0 requerida sí (+3 dB al duplicarla)"
+  es_n0_requerido_db:
+    valor: 0.22
+    fuente: "CANDIDATO: forma de onda Id 3 (QPSK 1/3, ráfaga de 536 símbolos, EN 301 545-2 tabla A-1), Es/N0 para PER = 1e-5 en AWGN, ETSI TR 101 545-4 V1.1.1 (2014-04) tabla 10.5"
+  formas_de_onda:
+    # [modulación, bits por símbolo, tasa de código, Es/N0 requerida en dB (PER = 1e-5)]
+    valor:
+      - [QPSK, 2, "1/3", 0.22]
+      - [QPSK, 2, "1/2", 2.34]
+      - [QPSK, 2, "2/3", 4.29]
+      - [QPSK, 2, "3/4", 5.36]
+      - [QPSK, 2, "5/6", 6.68]
+      - [8PSK, 3, "2/3", 8.08]
+      - [8PSK, 3, "3/4", 9.31]
+      - [8PSK, 3, "5/6", 10.85]
+      - [16QAM, 4, "3/4", 11.17]
+      - [16QAM, 4, "5/6", 12.56]
+    fuente: "ETSI TR 101 545-4 V1.1.1 (2014-04), tabla 10.5 (ráfagas cortas de 536 símbolos, formas de onda Id 3-12 de EN 301 545-2 tabla A-1), AWGN, PER = 1e-5"
+
+lluvia:
+  tasa_r001_mm_h:
+    valor: null
+    fuente: "PENDIENTE (ITU-R P.837 vía itur)"
+  serie_sintetica:
+    # tramos [escenario de la presa, duración en h, % del tiempo excedido de la lluvia]
+    valor:
+      - [0, 6, 1]
+      - [1, 6, 0.1]
+      - [2, 6, 0.01]
+      - [3, 3, 0.001]
+      - [1, 3, 0.1]
+    fuente: "CANDIDATO: hipótesis del escenario (duraciones a decidir por el grupo). La intensidad y la atenuación de cada tramo salen de ITU-R P.837 y P.618 en la ubicación para ese % del tiempo"
+
+respaldo_4g:
+  retardo_s:
+    valor: 0.042
+    fuente: "CANDIDATO: latencia media 4G en España, 42,4 ms, media de mercado del informe de calidad de la CNMC (2T 2026) según Xataka Móvil; no localizada en la fuente primaria ni medida en zona rural. Ida y vuelta, usada como cota de ida. Pesa 0,04 s sobre un total de ~90 s, así que no condiciona el resultado"
+  tiempo_conmutacion_s:
+    valor: 0.1
+    fuente: "CANDIDATO: paso de reposo a activo < 100 ms, objetivo de 3GPP TR 25.913 (Rel-8/9). Solo radio y con el módem ya registrado; en frío tardaría segundos"
+
+deteccion_fallo:
+  periodo_sonda_s:
+    valor: 10
+    fuente: "CANDIDATO: decisión de diseño, no es un dato. Cada cuánto el router de la presa comprueba el enlace por satélite"
+  sondas_perdidas:
+    valor: 3
+    fuente: "CANDIDATO: decisión de diseño, no es un dato. Sondas sin respuesta seguidas para dar el satélite por caído"
